@@ -42,7 +42,7 @@ const FORMATS: { platform: TPlatformId; label: string; note: string; match: RegE
   { platform: "mac", label: "Intel", note: ".dmg · Intel Macs", match: /_x64\.dmg$/ },
   { platform: "windows", label: "Installer", note: ".exe · 64-bit", match: /_x64-setup\.exe$/ },
   { platform: "windows", label: "MSI", note: ".msi · managed installs", match: /_x64_en-US\.msi$/ },
-  { platform: "linux", label: "AppImage", note: "any distro · x86_64", match: /_amd64\.AppImage$/ },
+  { platform: "linux", label: "AppImage", note: "any distro · x86_64", match: /_(amd64|x86_64)\.AppImage$/ },
   { platform: "linux", label: "Debian / Ubuntu", note: ".deb · amd64", match: /_amd64\.deb$/ },
   { platform: "linux", label: "Fedora / RHEL", note: ".rpm · x86_64", match: /\.x86_64\.rpm$/ },
 ];
@@ -50,7 +50,7 @@ const FORMATS: { platform: TPlatformId; label: string; note: string; match: RegE
 const PLATFORMS: Omit<IPlatform, "downloads">[] = [
   { id: "mac", name: "macOS", requirement: "macOS 11 or later" },
   { id: "windows", name: "Windows", requirement: "Windows 10 or 11" },
-  { id: "linux", name: "Linux", requirement: "x86_64 with WebKitGTK 4.1" },
+  { id: "linux", name: "Linux", requirement: "x86_64 with Vulkan" },
 ];
 
 const formatSize = (bytes: number): string => `${(bytes / 1024 / 1024).toFixed(0)} MB`;
