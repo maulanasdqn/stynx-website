@@ -3,6 +3,10 @@ import { loadDesktopRelease, RELEASES_PAGE } from "../lib/desktop-release";
 
 const release = await loadDesktopRelease();
 const colors = { mac: "var(--iris)", windows: "var(--foam)", linux: "var(--gold)" };
+const commands = [
+  { id: "unix", label: "macOS · Linux", prompt: "$ ", line: "curl -fsSL https://stynx.app/install.sh | sh" },
+  { id: "windows", label: "Windows", prompt: "PS> ", line: "irm https://stynx.app/install.ps1 | iex" },
+];
 ---
 
 <section class="section download" id="download">
@@ -11,9 +15,28 @@ const colors = { mac: "var(--iris)", windows: "var(--foam)", linux: "var(--gold)
       <span class="eyebrow">Download</span>
       <h2 class="section-title">Get the desktop app.</h2>
       <p class="section-sub">
-        Free and open source. {release ? <>Latest version <strong>v{release.version}</strong>.</> : "Builds are published on GitHub Releases."}
+        Paste one line in a terminal. It installs the app, and the <code>stynx</code> CLI if you have cargo.
+        Run it again to update. {release ? <>Latest version <strong>v{release.version}</strong>.</> : null}
       </p>
     </div>
+
+    <div class="one-line reveal" data-installer>
+      <div class="tabs" role="tablist" aria-label="Your system">
+        {commands.map((command, index) => (
+          <button class="tab" type="button" role="tab" id={`tab-${command.id}`} aria-controls={`cmd-${command.id}`} aria-selected={index === 0 ? "true" : "false"} data-tab={command.id}>
+            {command.label}
+          </button>
+        ))}
+      </div>
+      {commands.map((command, index) => (
+        <div class="cmd" role="tabpanel" id={`cmd-${command.id}`} aria-labelledby={`tab-${command.id}`} data-panel={command.id} hidden={index !== 0}>
+          <code><span class="prompt">{command.prompt}</span>{command.line}</code>
+          <button class="copy" type="button" data-copy={command.line}>Copy</button>
+        </div>
+      ))}
+    </div>
+
+    <p class="or reveal">Or download a file yourself:</p>
 
     {release ? (
       <div class="grid">
@@ -47,7 +70,7 @@ const colors = { mac: "var(--iris)", windows: "var(--foam)", linux: "var(--gold)
 
     <div class="notes reveal">
       <p>
-        <strong>macOS:</strong> the app isn't notarized yet. After dragging Stynx to Applications, run
+        <strong>macOS:</strong> the app isn't notarized yet. The install line handles this for you. If you use the .dmg, drag Stynx to Applications, then run
         <code>xattr -dr com.apple.quarantine /Applications/Stynx.app</code> once.
       </p>
       <p>
@@ -62,6 +85,54 @@ const colors = { mac: "var(--iris)", windows: "var(--foam)", linux: "var(--gold)
 
 <style>
   .section-sub strong { color: var(--text); }
+  .section-sub code { font-size: 0.9em; color: var(--text); }
+  .one-line {
+    max-width: 760px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hl-med);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .tabs { display: flex; gap: 0.25rem; padding: 0.4rem; border-bottom: 1px solid var(--hl-med); }
+  .tab {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--overlay); color: var(--text); }
+  .cmd { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0.9rem 0.9rem 1.1rem; }
+  .cmd[hidden] { display: none; }
+  .cmd code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .cmd .prompt { color: var(--muted); user-select: none; }
+  .copy {
+    flex-shrink: 0;
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--hl-high);
+    background: var(--overlay);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.18s var(--ease);
+  }
+  .copy:hover { border-color: var(--muted); }
+  .or { margin: 2.2rem 0 1rem; color: var(--subtle); font-size: 0.9rem; }
   .grid { display: grid; gap: 1.2rem; }
   .platform {
     display: flex;
@@ -129,5 +200,25 @@ const colors = { mac: "var(--iris)", windows: "var(--foam)", linux: "var(--gold)
     const ua = navigator.userAgent;
     const os = /Mac/.test(ua) ? "mac" : /Win/.test(ua) ? "windows" : /Linux|X11/.test(ua) && !/Android/.test(ua) ? "linux" : null;
     if (os) document.querySelector('.platform[data-os="' + os + '"]')?.classList.add("is-current");
+
+    const installer = document.querySelector("[data-installer]");
+    if (!installer) return;
+    const select = (id) => {
+      installer.querySelectorAll("[data-tab]").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.tab === id)));
+      installer.querySelectorAll("[data-panel]").forEach((panel) => (panel.hidden = panel.dataset.panel !== id));
+    };
+    if (os === "windows") select("windows");
+    installer.querySelectorAll("[data-tab]").forEach((tab) => tab.addEventListener("click", () => select(tab.dataset.tab)));
+    installer.querySelectorAll("[data-copy]").forEach((button) =>
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Select and copy";
+        }
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+      })
+    );
   })();
 </script>
