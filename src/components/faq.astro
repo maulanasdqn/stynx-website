@@ -31,6 +31,10 @@ const faqs = [
     a: "The desktop app runs on macOS (Apple Silicon and Intel), Windows 10/11, and Linux (AppImage and .deb). The CLI installs with cargo install stynx-code on macOS and Linux.",
   },
   {
+    q: "Can it work on my other machines?",
+    a: "Yes. Stynx installs itself on any host in your ~/.ssh/config over SSH, with no open port and no root access. Each machine runs a small daemon that keeps its agents and terminals, so their work continues when you close the app. From the desktop app, you can start agents on that machine, answer their prompts, open terminals, and edit its files and git.",
+  },
+  {
     q: "Is it production-ready?",
     a: "It's pre-1.0 and moving fast. It's used daily for real work, but expect the occasional rough edge or breaking change. Work on a git branch and review its diffs before committing, as you would with any agent.",
   },

@@ -70,13 +70,41 @@ const tools = [
   </p>
 </section>
 
-<section id="server">
-  <h2>Headless server</h2>
+<section id="remote">
+  <h2>Remote machines</h2>
   <p>
-    The <code>stynx-code-server</code> crate exposes an Axum HTTP API for
-    headless operation, while <code>stynx-code-bridge</code> provides
-    external integration over stdio, WebSocket, and JWT. Combined with
-    one-shot <code>-p</code> prompts, stdin pipe mode, and
-    <code>--json</code> output, stynx drops cleanly into scripts and CI.
+    stynx installs itself on your other machines over SSH. It uses the hosts
+    in <code>~/.ssh/config</code>, your SSH keys, and your SSH agent. It opens
+    no port, and it needs no root access and no Rust toolchain on the machine.
+  </p>
+  <DocCode title="terminal · remote machines" lang="bash" code={`stynx remote list                  # each SSH host, its platform, and its stynx version
+stynx remote install raspi legion  # install or update stynx in ~/.stynx/bin
+stynx remote agents                # the agents on each host, with their state`} />
+  <p>
+    Each machine runs a <code>stynx serve</code> daemon. The desktop app
+    connects with <code>ssh &lt;host&gt; stynx serve --stdio</code>, which
+    starts the daemon if it does not run. The daemon keeps the agents, the
+    terminals, and the workspace list of its machine. So an agent continues
+    its work when you close the app or when the connection stops.
+  </p>
+  <p>
+    In the desktop app, click a machine in the sidebar to select it. You can
+    then start agents, answer their permission prompts, open terminals, and
+    use Code mode on the files and git of that machine. Each machine row shows
+    if the machine is online, and each workspace shows its git branch. When a
+    connection stops, the app connects again by itself.
+  </p>
+  <p>
+    Each agent uses the providers and the API keys of its own machine. Log in
+    on the machine, or set the keys there, before you start an agent.
+  </p>
+</section>
+
+<section id="scripting">
+  <h2>Scripting</h2>
+  <p>
+    One-shot <code>-p</code> prompts, pipe mode
+    (<code>cat file.rs | stynx</code>), and <code>--json</code> output let
+    stynx run in scripts and CI.
   </p>
 </section>
